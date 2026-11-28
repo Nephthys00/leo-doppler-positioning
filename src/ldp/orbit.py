@@ -1,7 +1,7 @@
 """Orbit utilities: TLE loading, satellite geometry and Doppler prediction."""
 from pathlib import Path
 
-from skyfield.api import EarthSatellite, load
+from skyfield.api import EarthSatellite, load, wgs84
 
 from skyfield.timelib import Time
 from skyfield.toposlib import GeographicPosition
@@ -23,7 +23,17 @@ def fetch_tle(norad_id: int, path: str, max_age_days:float=1.0) -> EarthSatellit
 
     return load.tle_file(path)[0]
 
+def setup_from_config(config: dict) -> tuple:
+    """Return (timescale, satellite, observer) built from the settings in config."""
+    sat = config["satellite"]
+    obs = config["observer"]
+    tle = config["tle"]
 
+    ts = load.timescale()
+    tle_path = f"{tle['cache_dir']}/{sat['norad_id']}.tle" #implementing unique TLE file path for each sat
+    satellite = fetch_tle(sat["norad_id"], tle_path, tle["max_age_days"])
+    observer = wgs84.latlon(obs["lat_deg"], obs["lon_deg"], elevation_m=obs["alt_m"])
+    return ts, satellite, observer
 
 
 
@@ -48,3 +58,4 @@ def find_passes(satellite: EarthSatellite, observer: GeographicPosition, start: 
         if events[i] == 0 and events[i + 1] == 1 and events[i + 2] == 2:
            passes.append((times[i], times[i + 1], times[i + 2]))
     return passes
+

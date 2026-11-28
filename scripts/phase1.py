@@ -1,20 +1,13 @@
-from ldp.orbit import fetch_tle, observer_geometry, doppler_shift
+"""Phase 1: satellite geometry and Doppler shift as seen from the observer right now."""
 from ldp.config import load_config
-from skyfield.api import wgs84, load
+from ldp.orbit import doppler_shift, observer_geometry, setup_from_config
 
-config=load_config()
-
+config = load_config()
 sat = config["satellite"]
-iss = fetch_tle(sat["norad_id"], "data/tle/iss.tle") 
-print(iss)
-
-ts=load.timescale() #its lika loaded clock
-obs=config["observer"] #just taking the observer section in the dictionary
-observer=wgs84.latlon(obs["lat_deg"], obs["lon_deg"], obs["alt_m"])
-#putting observer's real coords into a observer object
+ts, satellite, observer = setup_from_config(config)
 
 t=ts.now()
-elevation_deg, range_m, range_rate_m_s=observer_geometry(iss,observer,t)
+elevation_deg, range_m, range_rate_m_s=observer_geometry(satellite,observer,t)
 
 print("Time (UTC):", t.utc_strftime())
 print(f"Elevation:  {elevation_deg:.1f} deg")
