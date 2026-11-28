@@ -1,4 +1,3 @@
-"""Plot the elevation and doppler shift of the ISS over one pass"""
 """Plot the elevation and Doppler shift of the highest pass in the next 24 hours."""
 import matplotlib.pyplot as plt
 import numpy as np
