@@ -38,3 +38,13 @@ def observer_geometry(satellite: EarthSatellite, observer: GeographicPosition, t
 def doppler_shift(frequency_hz: float, range_rate_m_s: float) -> float:
     shift=-(frequency_hz *range_rate_m_s / SPEED_OF_LIGHT_M_S)     # Minus sign: approaching (negative range rate) gives a positive shift
     return shift
+
+def find_passes(satellite: EarthSatellite, observer: GeographicPosition, start: Time, end: Time,
+                min_elevation_deg: float = 10.0) -> list:
+    """Return (rise, peak , set) times of each complete pass above min elevation deg"""
+    times, events = satellite.find_events(observer, start, end, altitude_degrees=min_elevation_deg)
+    passes = []
+    for i in range(len(events) - 2):
+        if events[i] == 0 and events[i + 1] == 1 and events[i + 2] == 2:
+           passes.append((times[i], times[i + 1], times[i + 2]))
+    return passes
