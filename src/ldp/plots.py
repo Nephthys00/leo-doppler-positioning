@@ -19,3 +19,23 @@ def plot_pass_curves(minutes: np.ndarray, elevation_deg: np.ndarray,
 
     fig.suptitle(title)
     return fig
+
+
+def plot_spectrogram(signal: np.ndarray, fs_hz: float, start_time_s: float,
+                     track_time_s: np.ndarray, track_freq_hz: np.ndarray, title: str) -> Figure:
+    """Show the spectrogram of a complex signal with a predicted frequency track on top."""
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    duration_s = len(signal) / fs_hz
+    ax.specgram(signal, NFFT=4096, Fs=fs_hz, noverlap=0,
+                xextent=(start_time_s, start_time_s + duration_s))
+
+    ax.plot(track_time_s, track_freq_hz, color="red", linestyle="--", linewidth=1,
+            label="Predicted Doppler (Phase 1)")
+
+    ax.set_ylim(-5000, 5000)
+    ax.set_xlabel("Seconds from peak")
+    ax.set_ylabel("Frequency (Hz)")
+    ax.legend(loc="upper right")
+    ax.set_title(title)
+    return fig

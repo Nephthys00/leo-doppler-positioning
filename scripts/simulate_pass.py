@@ -1,5 +1,7 @@
 """Simulate the baseband signal of the highest pass in the next 24 hours."""
 import numpy as np
+import matplotlib.pyplot as plt
+from ldp.plots import plot_spectrogram
 
 from ldp.config import load_config
 from ldp.orbit import doppler_shift, find_highest_pass, observer_geometry, setup_from_config
@@ -28,3 +30,8 @@ print(f"Peak: {peak.utc_strftime()} ({peak_elevation_deg:.0f} deg)")
 print(f"Samples: {len(signal):,}  ({len(signal) / FS_HZ:.0f} s at {FS_HZ} Hz)")
 print(f"Memory: {signal.nbytes / 1e6:.0f} MB")
 print("First samples:", np.round(signal[:4], 3))
+
+title = (f"{sat['name']} synthetic signal, peak {peak.utc_strftime()} "
+         f"({peak_elevation_deg:.0f} deg)")
+plot_spectrogram(signal, FS_HZ, track_time_s[0], track_time_s, track_freq_hz, title)
+plt.show()

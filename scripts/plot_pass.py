@@ -10,7 +10,6 @@ sat = config["satellite"]
 ts, satellite, observer = setup_from_config(config)
 
 start=ts.now()
-passes = find_passes(satellite, observer, start, start + 1)
 
 best_peak, best_elevation_deg = find_highest_pass(satellite, observer, start, start + 1)
 
