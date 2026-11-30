@@ -59,3 +59,15 @@ def find_passes(satellite: EarthSatellite, observer: GeographicPosition, start: 
            passes.append((times[i], times[i + 1], times[i + 2]))
     return passes
 
+def find_highest_pass(satellite: EarthSatellite, observer: GeographicPosition,
+                      start: Time, end: Time, min_elevation_deg: float = 10.0) -> tuple:
+    """Return (peak time, peak elevation in deg) of the highest pass between start and end."""
+    best_peak = None
+    best_elevation_deg = -90.0
+    for rise, peak, setting in find_passes(satellite, observer, start, end, min_elevation_deg):
+        peak_elevation_deg, _, _ = observer_geometry(satellite, observer, peak)
+        if peak_elevation_deg > best_elevation_deg:
+            best_elevation_deg = peak_elevation_deg
+            best_peak = peak
+    return best_peak, best_elevation_deg
+
