@@ -14,3 +14,12 @@ def frequency_per_sample(track_time_s: np.ndarray, track_freq_hz: np.ndarray, fs
     #multiplying by fs_hz gives the total number of samples in the track, like time * sample/time = samples
     sample_time_s = track_time_s[0] + np.arange(n_samples) / fs_hz #np.arange(n_samples) numbers n_samples like 0,1,2.. and dividing by fs_hz makes them seconcs fs_hz=4 0,0.25,0.5..
     return np.interp(sample_time_s, track_time_s, track_freq_hz)
+
+
+def add_noise(signal: np.ndarray, snr_db: float, rng: np.random.Generator) -> np.ndarray:
+    """Add complex white Gaussian noise so that the signal-to-noise ratio is snr_db."""
+    signal_power = np.mean(np.abs(signal) ** 2)
+    noise_power = signal_power / 10 ** (snr_db / 10)
+    noise_std = np.sqrt(noise_power / 2)  # half of the noise power goes to I, half to Q
+    noise = rng.normal(0, noise_std, len(signal)) + 1j * rng.normal(0, noise_std, len(signal))
+    return signal + noise

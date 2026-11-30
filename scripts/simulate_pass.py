@@ -6,9 +6,10 @@ from ldp.plots import plot_spectrogram
 from ldp.config import load_config
 from ldp.orbit import doppler_shift, find_highest_pass, observer_geometry, setup_from_config
 from ldp.synth import frequency_per_sample, tone_from_frequency
-
+from ldp.synth import add_noise, frequency_per_sample, tone_from_frequency
 FS_HZ = 48_000  # sample rate of the synthetic signal
 HALF_WINDOW_S = 300  # simulate 5 minutes before and after the peak
+SNR_DB = -20.0  # per-sample signal-to-noise ratio
 
 config = load_config()
 sat = config["satellite"]
@@ -26,12 +27,16 @@ track_freq_hz = doppler_shift(sat["downlink_freq_hz"], range_rate_m_s)
 freq_hz = frequency_per_sample(track_time_s, track_freq_hz, FS_HZ) #interpolates spaces
 signal = tone_from_frequency(freq_hz, FS_HZ)
 
+rng = np.random.default_rng(config["random_seed"])
+noisy_signal = add_noise(signal, SNR_DB, rng)
+
 print(f"Peak: {peak.utc_strftime()} ({peak_elevation_deg:.0f} deg)")
 print(f"Samples: {len(signal):,}  ({len(signal) / FS_HZ:.0f} s at {FS_HZ} Hz)")
 print(f"Memory: {signal.nbytes / 1e6:.0f} MB")
 print("First samples:", np.round(signal[:4], 3))
 
 title = (f"{sat['name']} synthetic signal, peak {peak.utc_strftime()} "
-         f"({peak_elevation_deg:.0f} deg)")
-plot_spectrogram(signal, FS_HZ, track_time_s[0], track_time_s, track_freq_hz, title)
+         f"({peak_elevation_deg:.0f} deg), SNR {SNR_DB:.0f} dB")
+plot_spectrogram(noisy_signal, FS_HZ, track_time_s[0], track_time_s, track_freq_hz, title, show_track=False)
 plt.show()
+

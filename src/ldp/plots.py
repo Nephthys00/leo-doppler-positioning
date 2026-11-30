@@ -22,20 +22,25 @@ def plot_pass_curves(minutes: np.ndarray, elevation_deg: np.ndarray,
 
 
 def plot_spectrogram(signal: np.ndarray, fs_hz: float, start_time_s: float,
-                     track_time_s: np.ndarray, track_freq_hz: np.ndarray, title: str) -> Figure:
+                     track_time_s: np.ndarray, track_freq_hz: np.ndarray, title: str, show_track: bool = True) -> Figure:
     """Show the spectrogram of a complex signal with a predicted frequency track on top."""
     fig, ax = plt.subplots(figsize=(9, 5))
 
     duration_s = len(signal) / fs_hz
-    ax.specgram(signal, NFFT=4096, Fs=fs_hz, noverlap=0,
-                xextent=(start_time_s, start_time_s + duration_s))
+    power, _, _, image = ax.specgram(signal, NFFT=4096, Fs=fs_hz, noverlap=0,
+                                     xextent=(start_time_s, start_time_s + duration_s),
+                                     cmap="inferno")
+    floor_db = np.median(10 * np.log10(power))  # typical noise level: most bins hold only noise
+    image.set_clim(floor_db, floor_db + 20)
+    fig.colorbar(image, ax=ax, label="Power (dB)")
 
-    ax.plot(track_time_s, track_freq_hz, color="red", linestyle="--", linewidth=1,
-            label="Predicted Doppler (Phase 1)")
-
+    if show_track:
+        ax.plot(track_time_s, track_freq_hz, color="red", linestyle="--", linewidth=1,
+                label="Predicted Doppler (Phase 1)")
+        ax.legend(loc="upper right")
+        
     ax.set_ylim(-5000, 5000)
     ax.set_xlabel("Seconds from peak")
     ax.set_ylabel("Frequency (Hz)")
-    ax.legend(loc="upper right")
     ax.set_title(title)
     return fig
