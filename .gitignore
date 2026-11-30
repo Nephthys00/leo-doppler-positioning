@@ -23,3 +23,6 @@ CLAUDE.md
 
 # Editor swap files
 *.swp
+
+# Personal scratch files
+temp*.py
