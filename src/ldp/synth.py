@@ -4,5 +4,13 @@ import numpy as np
 
 def tone_from_frequency(freq_hz: np.ndarray, fs_hz: float, amplitude: float = 1.0) -> np.ndarray:
     """Return a complex tone whose instantaneous frequency follows freq_hz (one value per sample)."""
-    phase_rad = 2 * np.pi * np.cumsum(freq_hz) / fs_hz #cumsum is a func that integrates the frequency to get phase 2 pi int(f)
-    return amplitude * np.exp(1j * phase_rad)
+    phase_rad = 2 * np.pi * np.cumsum(freq_hz) / fs_hz #cumsum is a func that integrates the frequency/sample rate to get phase 2 pi int(f)
+    return amplitude * np.exp(1j * phase_rad) #return the complex exponential of the phase
+
+
+def frequency_per_sample(track_time_s: np.ndarray, track_freq_hz: np.ndarray, fs_hz: float) -> np.ndarray:
+    """Interpolate a frequency track (e.g. one value per second) to one value per sample"""
+    n_samples = int(round((track_time_s[-1] - track_time_s[0]) * fs_hz)) #track_time_s[-1] - track_time_s[0] gives the total time of the track in seconds
+    #multiplying by fs_hz gives the total number of samples in the track, like time * sample/time = samples
+    sample_time_s = track_time_s[0] + np.arange(n_samples) / fs_hz #np.arange(n_samples) numbers n_samples like 0,1,2.. and dividing by fs_hz makes them seconcs fs_hz=4 0,0.25,0.5..
+    return np.interp(sample_time_s, track_time_s, track_freq_hz)
