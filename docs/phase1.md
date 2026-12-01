@@ -82,4 +82,4 @@ This way they give the same result every time and do not need the internet or my
 
 
 ## Time spent
-I spent like 3 sessions and each approximately 2-3 hours long.
+I spent about 3 sessions and each approximately 2 hours long.
