@@ -23,3 +23,10 @@ def add_noise(signal: np.ndarray, snr_db: float, rng: np.random.Generator) -> np
     noise_std = np.sqrt(noise_power / 2)  # half of the noise power goes to I, half to Q
     noise = rng.normal(0, noise_std, len(signal)) + 1j * rng.normal(0, noise_std, len(signal))
     return signal + noise
+
+
+def add_frequency_error(track_time_s: np.ndarray, track_freq_hz: np.ndarray,
+                        bias_hz: float, drift_hz_per_s: float) -> np.ndarray:
+    """Add a constant frequency bias and a linear drift to a frequency track in order to make closer to real-world conditions."""
+    elapsed_s = track_time_s - track_time_s[0]
+    return track_freq_hz + bias_hz + drift_hz_per_s * elapsed_s
